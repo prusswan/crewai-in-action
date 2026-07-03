@@ -1,11 +1,36 @@
 import os
-from crewai import Agent
+from crewai import Agent, LLM
 from crewai_tools import SerperDevTool, SerperScrapeWebsiteTool
 from pydantic import BaseModel
 
+# 1. Force LiteLLM to handle the retries globally via environment variables
+# Force LiteLLM to aggressively retry standard 429/503 errors
+os.environ["LITELLM_RETRY_COUNT"] = "5"
+os.environ["LITELLM_RETRY_DELAY"] = "2"  # Initial delay in seconds before backof
+
+llm_groq = LLM(
+    #model="groq/openai/gpt-oss-120b", # works, tpm limit is annoying
+    #model="openrouter/openai/gpt-oss-120b:free", # works, but slow
+    model="openrouter/nvidia/nemotron-nano-9b-v2:free",
+    #base_url="https://openrouter.ai/api/v1",
+    #api_key=OPENROUTER_API_KEY,
+    #max_tokens=1000,              # Lower this further to save room for the prompt
+
+    timeout=120,
+)
+
 """Create a single CrewAI agent that behaves like a market research analyst."""
 agent = Agent(
-    llm="openai/gpt-5-mini",
+    #llm="openai/gpt-5-mini",
+    llm=llm_groq,
+    #max_tokens=2000,
+    #max_rpm=1,
+    memory=False,
+    #max_iter=1,
+    #max_retry_limit=1,
+    max_rpm=10,             # Staggers requests to prevent 429s
+    max_retry_limit=5,      # Forces agent to attempt self-healing on failure
+    allow_delegation=False, # Stop agents from talking to each other (saves tokens)
     role="Market Research Analyst",
     goal=(
         "Turn broad product category prompts into comprehensive competitive "

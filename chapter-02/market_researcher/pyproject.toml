@@ -6,7 +6,10 @@ authors = [{ name = "Max Gfeller", email = "mail@maxgfeller.com" }]
 requires-python = ">=3.10,<=3.13"
 dependencies = [
     "crewai-tools>=1.7.2",
-    "crewai[tools]>=1.9.0",
+    "crewai[litellm,tools]>=1.9.0",
+    "fastapi>=0.139.0",
+    "groq>=1.5.0",
+    "litellm>=1.75.3",
 ]
 
 [project.scripts]
