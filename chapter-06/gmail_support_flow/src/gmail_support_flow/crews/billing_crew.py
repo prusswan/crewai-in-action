@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from crewai import Agent, Crew, Process, Task
+from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 
 from gmail_support_flow.state import SpecialistOutput
@@ -11,6 +11,8 @@ from gmail_support_flow.tools import (
     GetRecentOrdersTool,
     SearchKbTool,
 )
+
+gemini = LLM(model="gemini/gemini-3-flash-preview")
 
 
 @CrewBase
@@ -27,6 +29,7 @@ class BillingCrew:
                 GetRecentOrdersTool(),
                 SearchKbTool(),
             ],
+            llm=gemini,
             verbose=False,
         )
 

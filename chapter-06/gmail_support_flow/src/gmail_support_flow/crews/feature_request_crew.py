@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from crewai import Agent, Crew, Process, Task
+from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 
 from gmail_support_flow.state import SpecialistOutput
+
+gemini = LLM(model="gemini/gemini-3-flash-preview")
 
 
 @CrewBase
@@ -17,6 +19,7 @@ class FeatureRequestCrew:
     def feature_request_logger(self) -> Agent:
         return Agent(
             config=self.agents_config["feature_request_logger"],  # type: ignore[index]
+            llm=gemini,
             verbose=False,
         )
 

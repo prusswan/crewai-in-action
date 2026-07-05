@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from crewai import Agent, Crew, Process, Task
+from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 
 from gmail_support_flow.state import TriageDecision
+
+gemini = LLM(model="gemini/gemini-3-flash-preview")
 
 
 @CrewBase
@@ -19,6 +21,7 @@ class TriageCrew:
         # auto-constructs an LLM from env when ``llm=`` is omitted.
         return Agent(
             config=self.agents_config["triage_classifier"],  # type: ignore[index]
+            llm=gemini,
             verbose=False,
         )
 
