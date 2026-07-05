@@ -8,13 +8,21 @@ from crewai.knowledge.source.json_knowledge_source import JSONKnowledgeSource
 
 import os
 
-llm_shared = LLM(
+llm_shared2 = LLM(
     #model="groq/openai/gpt-oss-120b", # works, tpm limit is annoying
     #model="openrouter/openai/gpt-oss-120b:free", # works, but slow
     model="openrouter/nvidia/nemotron-nano-9b-v2:free",
     #base_url="https://openrouter.ai/api/v1",
     #api_key=OPENROUTER_API_KEY,
     #max_tokens=1000,              # Lower this further to save room for the prompt
+    timeout=120,
+)
+
+llm_shared = LLM(
+    model='gemini/gemini-3.1-flash-lite',
+    api_key=os.getenv("GEMINI_API_KEY"),
+    #provider='google',
+    temperature=1.0,
     timeout=120,
 )
 
@@ -122,11 +130,23 @@ class SeoCrew():
       #         "api_key": os.environ.get("OPENROUTER_API_KEY")
       #     }
       # }
+      # embedder={
+      #   "provider": "huggingface",
+      #   "config": {
+      #       "model": "nomic-ai/nomic-embed-text-v1.5",
+      #       "api_url": "https://huggingface.co"
+      #   }
+      # }
+
+      # https://docs.crewai.com/v1.15.1/en/concepts/knowledge#embeddings-configuration
+      # https://aistudio.google.com/app/rate-limit?timeRange=last-28-days
       embedder={
-        "provider": "huggingface",
-        "config": {
-            "model": "nomic-ai/nomic-embed-text-v1.5",
-            "api_url": "https://huggingface.co"
-        }
+          "provider": "google-generativeai",
+          "config": {
+              #"model": "models/text-embedding-004",
+              "model_name": 'gemini-embedding-001', # also works
+              "api_key": os.getenv("GEMINI_API_KEY") # Explicitly pass it here too
+          }
       }
+
     )
