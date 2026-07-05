@@ -9,6 +9,7 @@ This server exposes:
 import asyncio
 import json
 import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -177,6 +178,7 @@ Please proceed with updating the documentation based on the changes described ab
 
 def main():
     """Run the MCP server."""
+    print("🚀 MCP Server starting up successfully...", file=sys.stderr)
     mcp.run()
 
 

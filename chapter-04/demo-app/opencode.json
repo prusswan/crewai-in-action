@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "my-server": {
+      "type": "local",
+      "command": ["uv", "run", "--directory", "C:/Projects/crewai-in-action/chapter-04/docs_updater", "mcp-server"],
+      "enabled": true,
+      "environment": { "DOCS_PATH": "C:/Projects/crewai-in-action/chapter-04/demo-docs" }
+    }
+  }
+}
