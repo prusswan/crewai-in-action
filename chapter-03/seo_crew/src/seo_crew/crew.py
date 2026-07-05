@@ -1,10 +1,22 @@
-from crewai import Agent, Crew, Process, Task
+from crewai import Agent, Crew, Process, Task, LLM
 from crewai.knowledge.knowledge_config import KnowledgeConfig
 from crewai.project import CrewBase, agent, crew, task
 from crewai_tools import SerperDevTool, SerperScrapeWebsiteTool
 from seo_crew.tools.image_generation_tool import ImageGenerationTool
 from crewai.knowledge.source.text_file_knowledge_source import TextFileKnowledgeSource
 from crewai.knowledge.source.json_knowledge_source import JSONKnowledgeSource
+
+import os
+
+llm_shared = LLM(
+    #model="groq/openai/gpt-oss-120b", # works, tpm limit is annoying
+    #model="openrouter/openai/gpt-oss-120b:free", # works, but slow
+    model="openrouter/nvidia/nemotron-nano-9b-v2:free",
+    #base_url="https://openrouter.ai/api/v1",
+    #api_key=OPENROUTER_API_KEY,
+    #max_tokens=1000,              # Lower this further to save room for the prompt
+    timeout=120,
+)
 
 # Knowledge sources resolve relative to the working directory; CrewAI's
 # knowledge loaders use the current working directory as the base, so
@@ -26,6 +38,10 @@ class SeoCrew():
   def keyword_researcher(self) -> Agent:
     return Agent(
       config=self.agents_config['keyword_researcher'],
+      llm=llm_shared,
+      max_rpm=10,             # Staggers requests to prevent 429s
+      max_retry_limit=5,      # Forces agent to attempt self-healing on failure
+      allow_delegation=False, # Stop agents from talking to each other (saves tokens)
       verbose=True,
       tools=[SerperDevTool()]
     )
@@ -34,6 +50,10 @@ class SeoCrew():
   def topic_researcher(self) -> Agent:
     return Agent(
       config=self.agents_config['topic_researcher'],
+      llm=llm_shared,
+      max_rpm=10,             # Staggers requests to prevent 429s
+      max_retry_limit=5,      # Forces agent to attempt self-healing on failure
+      allow_delegation=False, # Stop agents from talking to each other (saves tokens)
       verbose=True,
       tools=[SerperDevTool(), SerperScrapeWebsiteTool()]
     )
@@ -42,6 +62,10 @@ class SeoCrew():
   def blog_post_writer(self) -> Agent:
     return Agent(
       config=self.agents_config['blog_post_writer'],
+      llm=llm_shared,
+      max_rpm=10,             # Staggers requests to prevent 429s
+      max_retry_limit=5,      # Forces agent to attempt self-healing on failure
+      allow_delegation=False, # Stop agents from talking to each other (saves tokens)
       verbose=True,
       tools=[ImageGenerationTool(base_path="./artifacts/images")]
     )
@@ -71,6 +95,38 @@ class SeoCrew():
       tasks=self.tasks,
       process=Process.sequential,
       verbose=True,
-	  knowledge_sources=[about_us_md, competitors_json],
-	  knowledge_config=knowledge_config,
+      knowledge_sources=[about_us_md, competitors_json],
+      knowledge_config=knowledge_config,
+
+      # for custom endpoint
+      # embedder={
+      #     "provider":"openai",
+      #     "config": {
+      #         #"model": "text-embedding-3-small",
+      #         #"model": "nomic-ai/nomic-embed-text-v1.5",
+      #         "model_name": "nomic-embed-text",
+      #         "api_url": "http://localhost:31434/v1",
+      #         #"model": "sentence-transformers/all-MiniLM-L6-v2",
+      #         #"api_url": "https://api-inference.huggingface.co",
+      #         #"base_url": os.environ["API_BASE"],
+      #         #"api_key": os.environ["OPENAI_API_KEY"]
+      #     }
+      # }
+
+      # for openrouter
+      # embedder={
+      #     "provider": "openai",
+      #     "config": {
+      #         "model": "openrouter/nomic-ai/nomic-embed-text-v1.5",
+      #         "api_base": "https://openrouter.ai/api/v1",
+      #         "api_key": os.environ.get("OPENROUTER_API_KEY")
+      #     }
+      # }
+      embedder={
+        "provider": "huggingface",
+        "config": {
+            "model": "nomic-ai/nomic-embed-text-v1.5",
+            "api_url": "https://huggingface.co"
+        }
+      }
     )

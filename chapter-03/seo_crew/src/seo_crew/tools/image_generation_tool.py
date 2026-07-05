@@ -18,7 +18,8 @@ class ImageGenerationTool(BaseTool):
 
     def _run(self, image_description: str) -> str:
         outputs = replicate.run(
-            "black-forest-labs/flux-dev-lora",
+            #"black-forest-labs/flux-dev-lora",
+            "black-forest-labs/flux-dev", # free collection
             input={
                 "prompt": image_description + " retro_neon style",
                 "num_outputs": 1,

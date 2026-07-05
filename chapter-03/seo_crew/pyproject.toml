@@ -5,7 +5,13 @@ description = "seo_crew using crewAI"
 authors = [{ name = "Max Gfeller", email = "mail@maxgfeller.com" }]
 requires-python = ">=3.10,<=3.13"
 dependencies = [
+    "apscheduler>=3.11.3",
     "crewai[tools]>=1.9.0",
+    "fastapi>=0.139.0",
+    "fastapi-sso>=0.21.1",
+    "langchain-community>=0.4.2",
+    "litellm>=1.75.3",
+    "pydantic[email]>=2.11.10",
     "replicate>=1.0.7",
 ]
 
